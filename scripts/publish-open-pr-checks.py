@@ -902,6 +902,9 @@ def publish_check(
         rendered = "\n\n".join(prose_sentences(summary))
         rendered += f"\n\n{findings_markdown(f'scan-findings-pr-{number}-', run_url)}"
     now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    import html as _html
+
+    safe_title = _html.escape(title.replace("\r", " ").replace("\n", " "), quote=True)
     payload = {
         "name": CHECK_NAME,
         "head_sha": head_sha,
@@ -912,7 +915,7 @@ def publish_check(
         "details_url": run_url,
         "output": {
             "title": check_title,
-            "summary": f"PR #{number} — {title}\n\n{rendered}",
+            "summary": f"PR #{number} — {safe_title}\n\n{rendered}",
         },
     }
     update_payload = {key: value for key, value in payload.items() if key != "head_sha"}
